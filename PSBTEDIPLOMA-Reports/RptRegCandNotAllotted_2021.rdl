@@ -7,9 +7,9 @@
     </am:CreatedBy>
     <am:UpdatedBy>
       <am:Name>SSDTRS</am:Name>
-      <am:Version>18.5.11723.231</am:Version>
+      <am:Version>17.8.34330.188</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-05-09T18:55:04.4115706Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-05-11T05:26:19.5624482Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -39,7 +39,7 @@
     MD_Category.description AS Categ,
     MG.description AS sex,
     MD_Domicile.description AS state,
-
+    MS.description as stream,
     REPLACE
     (
         STUFF
@@ -72,6 +72,7 @@
     ) AS choices
 
 FROM app_candidateprofile a
+INNER JOIN MD_Stream MS ON MS.id = @streamid
 
 INNER JOIN MD_Gender MG ON
     a.genderId = MG.id
@@ -129,6 +130,10 @@ ORDER BY ar.rank</CommandText>
         </Field>
         <Field Name="state">
           <DataField>state</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="stream">
+          <DataField>stream</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
         <Field Name="choices">
@@ -691,7 +696,27 @@ FROM MD_Stream</CommandText>
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Candidate who has registered But Not Get any Seat -Rank Wise</Value>
+                    <Value>Candidate who has registered But Not Get any Seat -Rank Wise (</Value>
+                    <Style>
+                      <FontStyle>Normal</FontStyle>
+                      <FontFamily>Calibri</FontFamily>
+                      <FontSize>14pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                      <Color>#1c3a70</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>=First(Fields!stream.Value, "DataSet1")</Value>
+                    <Style>
+                      <FontStyle>Normal</FontStyle>
+                      <FontFamily>Calibri</FontFamily>
+                      <FontSize>14pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                      <Color>#1c3a70</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>)</Value>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontFamily>Calibri</FontFamily>

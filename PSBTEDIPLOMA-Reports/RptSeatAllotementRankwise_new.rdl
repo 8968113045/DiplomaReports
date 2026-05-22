@@ -7,9 +7,9 @@
     </am:CreatedBy>
     <am:UpdatedBy>
       <am:Name>SSDTRS</am:Name>
-      <am:Version>18.5.11723.231</am:Version>
+      <am:Version>17.8.34330.188</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-05-09T17:40:56.6542119Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-05-11T05:24:53.0768149Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -72,6 +72,7 @@ AA.reportingStatus AS seatstatus,
 aa.seatGenderId as SeatGender,
 SubCategory_Master.description [subcat],
 MG.description as CandidateGender,
+MS.description as stream,
 
 (CASE 
     WHEN aa.roundNo = 1 THEN 'First Counselling' 
@@ -79,6 +80,7 @@ MG.description as CandidateGender,
 END) AS description
 
 FROM App_Allotment AA
+INNER JOIN MD_Stream MS ON AA.streamId = MS.id
 
 INNER JOIN MD_Quota ST 
     ON AA.allottedQuota = ST.id
@@ -181,6 +183,10 @@ ORDER BY aa.rank</CommandText>
         </Field>
         <Field Name="description">
           <DataField>description</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="stream">
+          <DataField>stream</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
         <Field Name="CandidateGender">
@@ -952,6 +958,14 @@ FROM MD_Stream</CommandText>
               <Paragraph>
                 <TextRuns>
                   <TextRun>
+                    <Value xml:space="preserve"> </Value>
+                    <Style>
+                      <FontFamily>Tahoma</FontFamily>
+                      <FontSize>14pt</FontSize>
+                      <Color>#1c3a70</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
                     <Value>=First(Fields!description.Value, "DataSet1")</Value>
                     <Style>
                       <FontFamily>Tahoma</FontFamily>
@@ -960,7 +974,23 @@ FROM MD_Stream</CommandText>
                     </Style>
                   </TextRun>
                   <TextRun>
-                    <Value> Rank -Wise Seat Allotement Report</Value>
+                    <Value> Rank -Wise Seat Allotement Report (</Value>
+                    <Style>
+                      <FontFamily>Tahoma</FontFamily>
+                      <FontSize>14pt</FontSize>
+                      <Color>#1c3a70</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>=First(Fields!stream.Value, "DataSet1")</Value>
+                    <Style>
+                      <FontFamily>Tahoma</FontFamily>
+                      <FontSize>14pt</FontSize>
+                      <Color>#1c3a70</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>)</Value>
                     <Style>
                       <FontFamily>Tahoma</FontFamily>
                       <FontSize>14pt</FontSize>

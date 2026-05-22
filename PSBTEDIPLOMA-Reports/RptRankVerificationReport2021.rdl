@@ -7,9 +7,9 @@
     </am:CreatedBy>
     <am:UpdatedBy>
       <am:Name>SSDTRS</am:Name>
-      <am:Version>18.5.11723.231</am:Version>
+      <am:Version>17.8.34330.188</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-05-09T18:54:39.4269558Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-05-22T08:27:24.0430518Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -36,12 +36,66 @@ A.Name,
 A.FName, 
 A.DOB,
 B.rank as rank,
-D.percentageMarks,
+e.percentageMarks,
 C.description as Stream
 from App_RankDetail B
-JOIN App_QualificationMarksDetail D on b.rollno=D.roll_no and D.Stream_Code=@streamid
-JOIN app_candidateprofile A on A.rollno=b.rollNo
-Join MD_Stream C ON B.streamId=C.id </CommandText>
+JOIN App_QualificationMarksDetail e on b.rollno = e.rollno and e.boardId = B.boardId and B.streamId = @streamid
+JOIN app_candidateprofile A on A.rollno = b.rollNo and A.boardId = e.boardId
+Join MD_Stream C ON B.streamId = C.id AND B.boardId = C.boardId
+WHERE
+(
+	(
+		e.Stream_Code = 60 AND e.qualificationId = '03'
+	) OR
+	(
+		e.Stream_Code = 87 AND e.qualificationId = '04'
+	) OR
+	(
+		e.Stream_Code = 85 AND 
+		(
+			e.qualificationId = '17' OR
+			(e.qualificationId &lt;&gt; '17' AND 
+				(e.qualificationId IN ('16', '76', '77', '78') OR 
+					(e.qualificationId = '19'
+					AND EXISTS (
+									SELECT 1 FROM App_QualificationSubjectMarksDetail AM
+									JOIN MD_QualificationSubject MS ON AM.boardId = MS.boardId AND AM.qualificationId = MS.qualificationId AND AM.subjectId = MS.id AND MS.streamList = e.Stream_Code
+									where AM.qualificationid = e.qualificationId AND passStatus = '01' AND AM.rollNo = e.rollNo
+								)
+					)
+				)
+			)
+		)
+	) OR
+	(
+		e.Stream_Code = 89 AND 
+		(
+			e.qualificationId = '17' OR
+			(e.qualificationId &lt;&gt; '17' AND 
+				(e.qualificationId IN ('81', '82', '83', '84') OR 
+					(e.qualificationId = '80' 
+					AND EXISTS (
+									SELECT 1 FROM App_QualificationSubjectMarksDetail AM
+									JOIN MD_QualificationSubject MS ON AM.boardId = MS.boardId AND AM.qualificationId = MS.qualificationId AND AM.subjectId = MS.id AND MS.streamList = e.Stream_Code
+									where AM.qualificationid = e.qualificationId AND passStatus = '01' AND AM.rollNo = e.rollNo
+								)
+					)
+				)
+			)
+		) AND
+			EXISTS
+			(
+				SELECT 1 FROM App_AdditionalExperience a WHERE a.boardId = e.boardId and a.rollNo = e.rollNo AND a.roundNo = e.roundNo AND CAST(expMonth AS INT) &gt;= 12
+			)
+	) OR
+	(
+		e.Stream_Code = 88 AND 
+		(
+			e.qualificationId IN ('79', '78')  
+		)
+	)
+)
+order by B.rank</CommandText>
         <rd:UseGenericDesigner>true</rd:UseGenericDesigner>
       </Query>
       <Fields>
@@ -67,7 +121,7 @@ Join MD_Stream C ON B.streamId=C.id </CommandText>
         </Field>
         <Field Name="percentageMarks">
           <DataField>percentageMarks</DataField>
-          <rd:TypeName>System.Double</rd:TypeName>
+          <rd:TypeName>System.String</rd:TypeName>
         </Field>
         <Field Name="Stream">
           <DataField>Stream</DataField>
@@ -78,9 +132,8 @@ Join MD_Stream C ON B.streamId=C.id </CommandText>
     <DataSet Name="DataSet2">
       <Query>
         <DataSourceName>PSBTECOUNS</DataSourceName>
-        <CommandText>
-SELECT id,description 
-FROM MD_Stream</CommandText>
+        <CommandText>SELECT id,description 
+FROM MD_Stream WHERE examTypeId = 53</CommandText>
       </Query>
       <Fields>
         <Field Name="id">
@@ -174,7 +227,23 @@ FROM MD_Stream</CommandText>
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Rank Verification Report Of Registered Candidate</Value>
+                    <Value>Rank Verification Report Of Registered Candidate (</Value>
+                    <Style>
+                      <FontFamily>Tahoma</FontFamily>
+                      <FontSize>14pt</FontSize>
+                      <Color>#1c3a70</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>=First(Fields!Stream.Value, "DataSet1")</Value>
+                    <Style>
+                      <FontFamily>Tahoma</FontFamily>
+                      <FontSize>14pt</FontSize>
+                      <Color>#1c3a70</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>)</Value>
                     <Style>
                       <FontFamily>Tahoma</FontFamily>
                       <FontSize>14pt</FontSize>
@@ -191,7 +260,7 @@ FROM MD_Stream</CommandText>
             <Top>0.58874in</Top>
             <Left>0.35982cm</Left>
             <Height>0.34389in</Height>
-            <Width>8.51125in</Width>
+            <Width>8.51123in</Width>
             <ZIndex>2</ZIndex>
             <Style>
               <PaddingLeft>2pt</PaddingLeft>
